@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 Science – Waves Part 2 (40-min Exam)</title>
+<style>
+  body { font-family: "Times New Roman", Times, serif; margin: 0; background: #f2f6ff; color: #222; }
+  .header { background: #003366; color: #fff; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .header h1 { margin: 0; font-size: 1.5rem; }
+  .header-info { font-size: 0.9rem; margin-top: 5px; opacity: 0.9; }
+  #timer { font-size: 1.4rem; font-weight: 700; background: #fff; color: #003366; padding: 6px 14px; border-radius: 5px; white-space: nowrap; }
+  
+  .container { max-width: 1000px; margin: 25px auto; background: #fff; border-radius: 7px; box-shadow: 0 4px 18px rgba(0,0,0,.15); padding: 30px 40px; }
+  
+  .student-details { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; background: #eee; padding: 15px; border-radius: 5px; }
+  .input-group { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .input-group label { font-weight: bold; white-space: nowrap; }
+  .input-group input { width: 100%; padding: 5px; border: 1px solid #aaa; border-radius: 3px; font-family: inherit; }
+
+  h2 { margin-top: 35px; font-size: 1.3rem; border-bottom: 2px solid #0066cc; padding-bottom: 5px; color: #003366; }
+  
+  .mcq-block { margin-bottom: 18px; background: #f7faff; border: 1px solid #ccd9ff; border-radius: 5px; padding: 12px 15px; }
+  .mcq-block label { font-weight: 600; display: block; margin-bottom: 8px; }
+  .mcq-block div { margin-left: 15px; margin-bottom: 4px; }
+  .mcq-block input { margin-right: 8px; }
+  
+  .open-block { margin-bottom: 20px; background: #fff9f2; border: 1px solid #ffcc80; border-radius: 5px; padding: 15px; }
+  .open-block label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .open-block textarea { width: 100%; resize: vertical; min-height: 80px; border: 1px solid #aaa; border-radius: 4px; padding: 8px; font-family: inherit; font-size: .95rem; margin-top: 5px; }
+  
+  .hint { font-size: .85rem; color: #666; margin-top: 6px; font-style: italic; background: #fff; padding: 4px; display: inline-block; border-radius: 3px; }
+  
+  .btn-group { margin-top: 30px; text-align: center; }
+  button { background: #0066cc; color: #fff; border: none; padding: 12px 28px; border-radius: 5px; font-size: 1rem; cursor: pointer; transition: background 0.2s; font-weight: bold; }
+  button:hover { background: #004c99; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  
+  #reportArea { background: #f0f8ff; border: 2px solid #0066cc; border-radius: 6px; padding: 25px; margin-top: 25px; display: none; }
+  #reportArea h3 { margin-top: 0; color: #003366; }
+  #downloadBtn { background: #28a745; margin-top: 20px; }
+  #downloadBtn:hover { background: #218838; }
+  
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+  th, td { border: 1px solid #aaa; padding: 8px 10px; text-align: left; }
+  th { background: #e6f0ff; text-align: center; }
+  .correct { background: #d4ffd4; }
+  .incorrect { background: #ffd4d4; }
+
+  @media (max-width: 600px) {
+    .header { flex-direction: column; text-align: center; }
+    .container { padding: 15px; margin: 10px; }
+    .student-details { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<form id="examForm" onsubmit="return false;">
+<div class="header">
+  <div>
+    <h1>Grade 9 Science – Waves Part 2</h1>
+    <div class="header-info">Teacher: MD Showket Hasan | 40-min Exam</div>
+  </div>
+  <div id="timer">40:00</div>
+</div>
+
+<div class="container">
+  <!-- Student Details (Fixed to use Inputs) -->
+  <div class="student-details">
+    <div class="input-group">
+      <label for="studentName">Student Name:</label>
+      <input type="text" id="studentName" placeholder="Enter full name">
+    </div>
+    <div class="input-group">
+      <label for="studentNo">Student No.:</label>
+      <input type="text" id="studentNo" placeholder="Enter ID">
+    </div>
+  </div>
+
+  <!-- SECTION 1 – MCQs -->
+  <h2>Section 1: Multiple Choice (2 marks each)</h2>
+  <div id="mcqSection"></div>
+
+  <!-- SECTION 2 – OPEN-ENDED -->
+  <h2>Section 2: Open-Ended (5 marks each)</h2>
+  <div id="openSection"></div>
+
+  <div class="btn-group">
+    <button type="button" id="submitBtn">Submit Answer Sheet</button>
+  </div>
+
+  <!-- REPORT AREA -->
+  <div id="reportArea">
+    <h3>Grading Report</h3>
+    <div id="reportContent"></div>
+    <button type="button" id="downloadBtn">Download Report + Answer Key (.doc)</button>
+  </div>
+</div>
+</form>
+
+<script>
+/* ========== EXAM DATA ========== */
+// FIXED: Corrected syntax errors (commas replaced with colons in keys)
+const mcqQuestions = [
+  {q:"Who developed the original scientific theory that explains electromagnetic waves?", opts:["Heinrich Rudolf Hertz","James Clerk Maxwell","Isaac Newton","Albert Einstein"], ans:1, hint:"Think about the 19th-century scientist who unified electricity and magnetism."},
+  {q:"What is the fundamental speed of all electromagnetic waves traveling through a vacuum?", opts:["3.0 × 10⁶ m/s","3.0 × 10⁸ m/s","3.4 × 10⁸ m/s","3.0 × 10¹⁰ m/s"], ans:1, hint:"This speed is commonly called the speed of light and is constant for all EM waves."},
+  {q:"Which best describes the orientation of electric and magnetic fields in an EM wave?", opts:["Both parallel to wave travel","Both perpendicular to each other and to wave travel","Electric parallel, magnetic perpendicular","Fields rotate randomly"], ans:1, hint:"Recall that EM waves are transverse—what does transverse imply about field orientation?"},
+  {q:"Which type of wave has the longest wavelength?", opts:["Gamma rays","X-rays","Radio waves","Visible light"], ans:2, hint:"Longer wavelength means lower frequency. Which waves are used for long-distance broadcasting?"},
+  {q:"What does AM stand for in radio broadcasting?", opts:["Audio Modulation","Amplitude Modulation","Advanced Modulation","Antenna Modulation"], ans:1, hint:"Does AM change the height or the spacing of the waves to encode information?"},
+  {q:"Why is FM radio generally clearer than AM radio during thunderstorms?", opts:["FM uses higher frequencies","FM varies frequency, ignoring amplitude noise","FM signals travel faster","FM uses ground waves"], ans:1, hint:"Lightning affects the strength (amplitude) of signals. Which modulation type is immune to amplitude changes?"},
+  {q:"Which propagation method uses ionospheric reflection?", opts:["Ground waves","Space waves","Sky waves","Direct waves"], ans:2, hint:"The word sky suggests high-atmosphere involvement. Which method bounces off the ionosphere?"},
+  {q:"How do microwave ovens heat food?", opts:["Electric currents inside food","Polar molecules rotate, creating heat","Container vibration","Direct steam conversion"], ans:1, hint:"Consider water molecules with positive and negative ends aligning to an oscillating field."},
+  {q:"Which visible color has the highest frequency?", opts:["Red","Green","Blue","Violet"], ans:3, hint:"ROYGBIV—higher energy/shorter waves are at which end?"},
+  {q:"The medical application of X-ray imaging is called?", opts:["Radiotherapy","Radiography","Radioimmunotherapy","Radioisotope imaging"], ans:1, hint:"This term starts with radio- but uses X-rays for creating images, not treatment."},
+  {q:"Which EM wave is used to kill microorganisms?", opts:["Infrared","Visible light","Ultraviolet","Radio waves"], ans:2, hint:"Look for the germicidal type in the UV range."},
+  {q:"What happens to a table-tennis ball on water when waves pass?", opts:["Moves horizontally with wave","Moves up/down at position","Gets pulled under","Moves side-to-side"], ans:1, hint:"Observe floating objects in ripples—do they travel with the wave or just bob up/down?"},
+  {q:"Why does radio fade under steel bridges?", opts:["Steel absorbs all frequencies","Metal reflects/absorbs EM waves","Bridge creates cancelling field","Car body blocks signals"], ans:1, hint:"Think about metallic shielding mentioned in the applications section."},
+  {q:"FM station WXYZ (88.5 MHz) vs WMAX (108 MHz): wavelength difference ≈ ?", opts:["0.74 m","0.34 m","0.21 m","0.15 m"], ans:0, hint:"Use λ = v/f; lower frequency means longer wavelength. Calculate both and subtract."},
+  {q:"Which statement about FM stations is true?", opts:["Lowest freq is clearest","Highest freq is clearest","All FM equally noise-resistant","AM is clearer than FM"], ans:2, hint:"All FM use frequency modulation, making them equally immune to amplitude noise."},
+  {q:"Which technology’s waves travel fastest in vacuum?", opts:["AM Radio","Satellite TV","Night Vision","All same speed"], ans:3, hint:"All EM waves share one universal speed in vacuum regardless of frequency."},
+  {q:"UV is germicidal because?", opts:["Long wavelength penetrates","High frequency breaks DNA","Low amplitude protects tissue","Slow speed increases exposure"], ans:1, hint:"Higher frequency means higher photon energy—enough to destroy microbial DNA."},
+  {q:"Ship 500 km from land: best propagation?", opts:["Ground wave","Space wave","Sky wave","None reach"], ans:2, hint:"Sky waves reflect off ionosphere, giving global range—only method for 500 km oceanic link."},
+  {q:"During a hurricane, most reliable local broadcast?", opts:["Ground-wave AM","Space-wave FM","Sky-wave SW","Satellite microwave"], ans:0, hint:"Ground waves show very high weather resistance and are reliable in bad weather."},
+  {q:"Wave with 8 cycles in 4 s: frequency?", opts:["0.5 Hz","2 Hz","4 Hz","8 Hz"], ans:1, hint:"Frequency = cycles ÷ time. How many cycles per single second?"},
+  {q:"Period of above wave?", opts:["0.25 s","0.5 s","2 s","4 s"], ans:1, hint:"Period = 1/f. If frequency is 2 Hz, how long is one complete cycle?"},
+  {q:"X-ray preferred over UV for bones because?", opts:["Shorter λ, higher penetration","UV absorbed by bone","X-ray safer than UV","UV only for soft tissue"], ans:0, hint:"Compare wavelength ranges. Can waves ‘see’ objects smaller than their wavelength?"},
+  {q:"Safety: which needs most precautions?", opts:["X-ray vs UV equally safe","MRI safest","X-ray higher risk","UV safest"], ans:2, hint:"Higher frequency means higher energy and more potential biological damage."},
+  {q:"Larger coverage: Band L vs Ku?", opts:["Band L diffracts better","Band C balanced","Band K travels farther","All equal"], ans:0, hint:"Lower frequencies have longer wavelengths that bend (diffract) better around obstacles."},
+  {q:"Band K (14 GHz): wavelength and category?", opts:["0.021 m, Microwave","0.05 m, Radio","0.5 m, Infrared","2.1 m, Radio"], ans:0, hint:"λ = c/f = 3×10⁸ / 14×10⁹ ≈ 0.021 m → microwave region."}
+];
+
+const openQuestions = [
+  {q:"Submarine 3 400 m away sends SONAR (1 500 m/s) and radio (3×10⁸ m/s). A) Time difference B) Why prefer radio?", tbl:"<table border='1'><tr><th>Medium</th><th>Sound Speed</th><th>Radio Speed</th></tr><tr><td>Water</td><td>1 500 m/s</td><td>3×10⁸ m/s</td></tr></table>", hint:"Use time = distance/speed for both. Think about medium requirements and interface reflection."},
+  {q:"Which two wave types serve BOTH medical and industrial uses? Why can X-rays detect metal defects but IR cannot?", tbl:"<table border='1'><tr><th>Type</th><th>Medical Use</th><th>Industrial Use</th></tr><tr><td>IR</td><td>Pain relief</td><td>Thermal imaging</td></tr><tr><td>UV</td><td>Vitamin D</td><td>Sterilisation</td></tr><tr><td>X-ray</td><td>Radiography</td><td>Metal detection</td></tr></table>", hint:"Find rows with entries in both columns. Compare wavelength to metal defect size."},
+  {q:"Wave diagram: 4 crests span 6 m; 10 vibrations in 5 s; amplitude 1.5 cm. Find wavelength, period, frequency.", tbl:"<table border='1'><tr><th>Property</th><th>Value</th></tr><tr><td>4 crests distance</td><td>6 m</td></tr><tr><td>10 vibrations</td><td>5 s</td></tr></table>", hint:"4 crests = 3 λ. Period = time per vibration; frequency = 1/period."},
+  {q:"Rainforest community: Band L (1–2 GHz, Low rain fade) vs Ku (12–18 GHz, High rain fade). Trade-offs?", tbl:"<table border='1'><tr><th>Band</th><th>Frequency</th><th>Weather Susceptibility</th></tr><tr><td>L</td><td>1–2 GHz</td><td>Low</td></tr><tr><td>Ku</td><td>12–18 GHz</td><td>High</td></tr></table>", hint:"Lower frequency has longer wavelength—better obstacle penetration and less rain absorption."},
+  {q:"Deep muscle tear at 30 mm depth. Most suitable imaging? Why not visible light despite good resolution?", tbl:"<table border='1'><tr><th>Tech</th><th>Penetration</th><th>Resolution</th></tr><tr><td>IR</td><td>0.01 mm</td><td>High surface</td></tr><tr><td>Visible</td><td>0.1 mm</td><td>Cellular</td></tr><tr><td>Microwave</td><td>50 mm</td><td>Deep tissue</td></tr></table>", hint:"Choose penetration ≥ 30 mm. Tissue opacity blocks visible light beyond 0.1 mm."},
+  {q:"Why does a microwave oven heat coffee throughout while an IR lamp only warms the surface?", tbl:"<table border='1'><tr><th>Heater</th><th>Mechanism</th><th>Penetration</th></tr><tr><td>IR lamp</td><td>Surface absorption</td><td>Skin only</td></tr><tr><td>Microwave</td><td>Molecular rotation</td><td>2–3 cm</td></tr></table>", hint:"Microwaves cause water molecules to rotate throughout the volume; IR energy is absorbed at the surface."},
+  {q:"Foreign station heard at night but not day. Explain using ionospheric data.", tbl:"<table border='1'><tr><th>Method</th><th>Day Range</th><th>Night Range</th></tr><tr><td>Sky wave</td><td>500 km</td><td>2 000 km</td></tr></table>", hint:"Nighttime ionosphere reflects signals better (no solar interference), enabling long-distance reception."},
+  {q:"A) Why not use barcode laser for eye surgery? B) CO₂ laser λ = 10 600 nm: frequency & visibility?", tbl:"<table border='1'><tr><th>Laser</th><th>λ (nm)</th><th>Power</th><th>Use</th></tr><tr><td>He-Ne</td><td>633</td><td>Low</td><td>Barcode</td></tr><tr><td>Argon</td><td>514</td><td>Medium</td><td>LASIK</td></tr></table>", hint:"Compare power output. Use f = c/λ and check if 10 600 nm is in 400–700 nm visible range."},
+  {q:"Radiation exposure check: chest X-ray + CT scan + 10 tanning sessions. Safe?", tbl:"<table border='1'><tr><th>Source</th><th>Exposure (mSv)</th><th>Annual Limit</th></tr><tr><td>Chest X-ray</td><td>0.02</td><td>1.0</td></tr><tr><td>CT scan</td><td>7.0</td><td>20.0</td></tr><tr><td>Tanning/session</td><td>0.3</td><td>50.0</td></tr></table>", hint:"Add all exposures and compare to lowest annual limit (20 mSv). 0.02+7+3=10.02 mSv < 20 → safe."},
+  {q:"Moon communication: which wave type? Calculate Earth-Moon radio travel time (384 400 km).", tbl:"<table border='1'><tr><th>Wave</th><th>Medium Needed</th><th>Speed in Vacuum</th></tr><tr><td>Sound</td><td>Yes</td><td>Cannot travel</td></tr><tr><td>Radio</td><td>No</td><td>3×10⁸ m/s</td></tr></table>", hint:"Moon has no atmosphere. Use time = distance/speed after converting km to m."}
+];
+
+/* ========== RENDER QUESTIONS ========== */
+function renderMCQ(){
+  const box = document.getElementById('mcqSection');
+  mcqQuestions.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className = 'mcq-block';
+    div.innerHTML = `
+      <label><strong>Q${i+1}.</strong> ${q.q}</label>
+      ${q.opts.map((o,j) => `<div><input type="radio" name="mcq${i}" value="${j}" id="mcq${i}_${j}"><label for="mcq${i}_${j}" style="display:inline;font-weight:400">${o}</label></div>`).join('')}
+      <div class="hint">Hint: ${q.hint}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function renderOpen(){
+  const box = document.getElementById('openSection');
+  openQuestions.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className = 'open-block';
+    div.innerHTML = `
+      <label><strong>Q${i+1}.</strong> ${q.q}</label>
+      ${q.tbl ? `<div style="margin:10px 0; overflow-x:auto;">${q.tbl}</div>` : ''}
+      <div class="hint">Hint: ${q.hint}</div>
+      <textarea name="open${i}" placeholder="Type your answer here..."></textarea>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/* ========== TIMER & SUBMISSION ========== */
+let min = 40, sec = 0, timerInterval;
+
+function startTimer(){
+  timerInterval = setInterval(() => {
+    if(sec === 0){
+      if(min === 0){
+        submitExam();
+        return;
+      }
+      min--;
+      sec = 59;
+    } else {
+      sec--;
+    }
+    document.getElementById('timer').textContent = `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+    
+    // Warning color
+    if(min < 5) document.getElementById('timer').style.color = 'red';
+  }, 1000);
+}
+
+function submitExam(){
+  clearInterval(timerInterval);
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = "Submitted";
+  gradePaper();
+}
+
+/* ========== GRADING & REPORT ========== */
+function gradePaper(){
+  // Get Student Details
+  const sName = document.getElementById('studentName').value || "Unknown Student";
+  const sNo = document.getElementById('studentNo').value || "N/A";
+
+  // MCQ Grading
+  let mcqScore = 0, detail = [];
+  mcqQuestions.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="mcq${i}"]:checked`);
+    const correct = sel && parseInt(sel.value) === q.ans;
+    if(correct) mcqScore += 2;
+    
+    // Find text of selected answer
+    let userText = "Not answered";
+    if(sel) {
+        // We look for the label associated with this ID
+        const label = document.querySelector(`label[for="${sel.id}"]`);
+        if(label) userText = label.textContent;
+    }
+
+    detail.push({
+      q: q.q,
+      user: userText,
+      correct: correct,
+      ans: q.opts[q.ans],
+      hint: q.hint
+    });
+  });
+
+  // Open-Ended Grading (Simple rubric: presence + length)
+  let openScore = 0, openDet = [];
+  openQuestions.forEach((q,i) => {
+    const ta = document.querySelector(`textarea[name="open${i}"]`).value.trim();
+    let m = 0;
+    if(ta.length > 0) m = 3; // Attempted
+    if(ta.length > 20) m += 2; // Detailed
+    openScore += m;
+    openDet.push({q: q.q, resp: ta || '(blank)', marks: m});
+  });
+
+  const total = mcqScore + openScore;
+
+  // Analysis
+  const s = [], w = [], p = [];
+  if(mcqScore > 40) s.push("Excellent conceptual understanding of Waves");
+  else w.push("Review EM wave properties, spectrum order, and basic definitions");
+  
+  if(openScore > 35) s.push("Strong analytical and application skills");
+  else {
+    w.push("Practice applying concepts to real-world scenarios (open-ended questions)");
+    p.push("Solve 5 data-interpretation problems related to waves weekly");
+  }
+  
+  if(s.length === 0) s.push("Good effort, focus on foundational definitions first");
+
+  // Build Report HTML
+  let rep = `
+    <div style="border-bottom:2px solid #ccc; padding-bottom:10px; margin-bottom:15px;">
+      <p><strong>Name:</strong> ${sName} &nbsp;|&nbsp; <strong>ID:</strong> ${sNo}</p>
+      <p style="font-size:1.2rem;"><strong>Total Score:</strong> ${total}/100</p>
+    </div>
+
+    <h4>MCQ Breakdown (50 marks max)</h4>
+    <table>
+      <tr><th>Q</th><th>Your Answer</th><th>Status</th><th>Correct Answer</th></tr>`;
+      
+  detail.forEach((d,i) => {
+    rep += `<tr class="${d.correct ? 'correct' : 'incorrect'}">
+      <td>Q${i+1}</td>
+      <td>${d.user}</td>
+      <td style="text-align:center">${d.correct ? '✓' : '✗'}</td>
+      <td>${d.ans}</td>
+    </tr>`;
+  });
+  
+  rep += `</table>
+    <h4>Open-Ended (50 marks max)</h4>
+    <table><tr><th>Q</th><th>Marks Awarded</th></tr>`;
+  
+  openDet.forEach((d,i) => {
+    rep += `<tr><td>Q${i+1}</td><td>${d.marks}/5</td></tr>`;
+  });
+  
+  rep += `</table>
+    <h4>Strengths</h4><ul>${s.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Areas for Improvement</h4><ul>${w.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Prep Plan</h4><ul>${p.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p style="margin-top:15px; font-size:0.9rem; color:#555;"><em>Note: Open-ended questions are auto-graded based on length for this demo. Teacher review is recommended.</em></p>`;
+
+  document.getElementById('reportContent').innerHTML = rep;
+  document.getElementById('reportArea').style.display = 'block';
+  document.getElementById('reportArea').scrollIntoView({behavior: 'smooth'});
+
+  // Save for download
+  window.reportData = { detail, openDet, s, w, p, total, sName, sNo };
+}
+
+/* ========== DOWNLOAD WORD ========== */
+function downloadWord(){
+  const { detail, openDet, s, w, p, total, sName, sNo } = window.reportData;
+  
+  let html = `
+  <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+  <head><meta charset='utf-8'><title>Exam Report</title>
+  <style>body{font-family:'Times New Roman',serif;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #000;padding:5px;}</style>
+  </head><body>
+  <h1>Grade 9 Science – Waves Part 2 Report</h1>
+  <p><strong>Student:</strong> ${sName} (${sNo})</p>
+  <p><strong>Score:</strong> ${total}/100</p>
+  <hr>
+  
+  <h2>MCQ Analysis</h2>
+  <table>
+    <tr><th style="background:#ddd">Q</th><th style="background:#ddd">Your Answer</th><th style="background:#ddd">Correct Answer</th><th style="background:#ddd">Hint/Topic</th></tr>`;
+    
+  detail.forEach((d,i) => {
+    html += `<tr>
+      <td>Q${i+1}</td>
+      <td>${d.user}</td>
+      <td>${d.ans}</td>
+      <td>${d.hint}</td>
+    </tr>`;
+  });
+  
+  html += `</table>
+  
+  <h2>Open-Ended Responses</h2>
+  <table><tr><th style="background:#ddd">Q</th><th style="background:#ddd">Your Response</th><th style="background:#ddd">Marks</th></tr>`;
+  
+  openDet.forEach((d,i) => {
+    html += `<tr>
+      <td>Q${i+1}</td>
+      <td>${d.resp.replace(/\n/g,'<br>')}</td>
+      <td>${d.marks}/5</td>
+    </tr>`;
+  });
+  
+  html += `</table>
+  
+  <h3>Feedback</h3>
+  <p><strong>Strengths:</strong></p><ul>${s.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p><strong>Improvements:</strong></p><ul>${w.map(x => `<li>${x}</li>`).join('')}</ul>
+  
+  </body></html>`;
+  
+  const blob = new Blob([html], {type: 'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Waves_Exam_${sName.replace(/\s+/g,'_')}.doc`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ========== INITIALISE ========== */
+renderMCQ();
+renderOpen();
+startTimer();
+
+// Event Listeners
+document.getElementById('submitBtn').addEventListener('click', submitExam);
+document.getElementById('downloadBtn').addEventListener('click', downloadWord);
+
+</script>
+</body>
+</html>
